@@ -1,0 +1,19 @@
+schema_version: 1
+complete: true
+artifacts:
+  - id: shiva-python
+    name: Shiva Python distribution
+    type: python-package
+    formats: [wheel, sdist]
+    distribution: eyecan-shiva
+    description: >-
+      Python library used by application developers to exchange messages made of
+      named numpy tensors, JSON metadata, and a namespace over TCP between Python
+      servers and clients (and other implementations of the Shiva wire protocol).
+    interface:
+      description: >-
+        Install eyecan-shiva and import the shiva package: ShivaServer or
+        ShivaServerAsync to serve messages, ShivaClientAsync to send them,
+        ShivaMessage to build or parse them, and ShivaBridge to map Pydantic models
+        to messages. The README documents the protocol, examples, and a usage example.
+      reference: README.md
