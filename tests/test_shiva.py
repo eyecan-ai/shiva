@@ -8,7 +8,7 @@ import time
 import typing as t
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
 import pydantic as pyd
@@ -112,7 +112,7 @@ class TestShivaMessage:
             {"a": 2, "b": 3.145, "s": "a_String", "l": [1, 2, 34], "d": None},
             [
                 np.zeros((128, 128, 3)).astype(x)
-                for x in TensorDataTypes.RAW_NUMPY_2_DTYPE.keys()
+                for x in TensorDataTypes.RAW_NUMPY_2_DTYPE
             ],
             "namespace",
             dont_raise(),
@@ -120,10 +120,7 @@ class TestShivaMessage:
         # Good simple messages with another namespace
         (
             {"a": 2, "b": 3.145, "s": "a_String", "l": [1, 2, 34]},
-            [
-                np.zeros((0,)).astype(x)
-                for x in TensorDataTypes.RAW_NUMPY_2_DTYPE.keys()
-            ],
+            [np.zeros((0,)).astype(x) for x in TensorDataTypes.RAW_NUMPY_2_DTYPE],
             "x",
             dont_raise(),
         ),
@@ -146,7 +143,7 @@ class TestShivaMessage:
             None,
             [
                 np.zeros((128, 128, 3)).astype(x)
-                for x in TensorDataTypes.RAW_NUMPY_2_DTYPE.keys()
+                for x in TensorDataTypes.RAW_NUMPY_2_DTYPE
             ],
             "namespace",
             pytest.raises(pyd.ValidationError),
@@ -212,33 +209,32 @@ class TestShivaMessage:
         message = ShivaMessage(metadata=meta, tensors=tensors, namespace=namespace)
         # Not equal to other objects
         other = 1
-        assert not message == other
+        assert message != other
 
         # Not equal to messages with different namespace
         other = ShivaMessage(metadata=meta, tensors=tensors, namespace="other")
-        assert not message == other
+        assert message != other
 
         # Not equal to messages with different metadata
         other = ShivaMessage(
             metadata={"other": "meta"}, tensors=tensors, namespace=namespace
         )
-        assert not message == other
+        assert message != other
 
         # Not equal to messages with different tensors length
         other = ShivaMessage(metadata=meta, tensors=tensors[:1], namespace=namespace)
-        assert not message == other
+        assert message != other
 
         # Not equal to messages with different tensors content
         other_tensors = [
-            np.ones((128, 128, 3)).astype(x)
-            for x in TensorDataTypes.RAW_NUMPY_2_DTYPE.keys()
+            np.ones((128, 128, 3)).astype(x) for x in TensorDataTypes.RAW_NUMPY_2_DTYPE
         ]
         other = ShivaMessage(
             metadata=meta,
             tensors=other_tensors,
             namespace=namespace,
         )
-        assert not message == other
+        assert message != other
 
 
 class TestShivaServer:
@@ -246,8 +242,7 @@ class TestShivaServer:
         namespace="namespace",
         metadata={"a": 2, "b": 3.145, "s": "a_String", "l": [1, 2, 34]},
         tensors=[
-            np.zeros((128, 128, 3)).astype(x)
-            for x in TensorDataTypes.RAW_NUMPY_2_DTYPE.keys()
+            np.zeros((128, 128, 3)).astype(x) for x in TensorDataTypes.RAW_NUMPY_2_DTYPE
         ],
     )
     EMPTY_MESSAGE: t.ClassVar = ShivaMessage()
@@ -294,7 +289,7 @@ class TestShivaServer:
             nonlocal num_connected
             num_connected -= 1
 
-        server: t.Union[ShivaServer, ShivaServerAsync]
+        server: ShivaServer | ShivaServerAsync
 
         server = server_cls(
             on_new_message_callback=server_cb,
@@ -323,7 +318,7 @@ class TestShivaServer:
         ]
 
         while num_connected < len(cs):
-            time.sleep(0.0001)
+            await asyncio.sleep(0.0001)
 
         # If the server is taking too long to respond, the client will
         # raise a timeout error but the server will still be running
@@ -339,7 +334,7 @@ class TestShivaServer:
         [await client.disconnect() for client in cs]
 
         while num_connected > len(cs):
-            time.sleep(0.0001)
+            await asyncio.sleep(0.0001)
 
         c_future = server.close()
         await c_future if c_future is not None else None
@@ -354,7 +349,7 @@ class TestShivaServer:
     async def test_forever(
         self, server_cls, server_cb, close, expectation, unused_tcp_port
     ):
-        server: t.Union[ShivaServer, ShivaServerAsync]
+        server: ShivaServer | ShivaServerAsync
 
         server = server_cls(
             on_new_message_callback=server_cb,
@@ -385,9 +380,9 @@ class TestShivaServer:
                     host="127.0.0.1", port=unused_tcp_port
                 )
                 break
-            except Exception as _:
+            except OSError:
                 trials += 1
-            time.sleep(0.01)
+            await asyncio.sleep(0.01)
 
         response = await client.send_message(self.GOOD_MESSAGE)
         assert response == self.GOOD_MESSAGE
@@ -423,7 +418,7 @@ class TestShivaServer:
     async def test_error_logging(
         self, server_cls, server_cb, expectation, error, unused_tcp_port
     ):
-        server: t.Union[ShivaServer, ShivaServerAsync]
+        server: ShivaServer | ShivaServerAsync
 
         server = server_cls(
             on_new_message_callback=server_cb,
@@ -446,7 +441,7 @@ class TestShivaServer:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("server_cls, server_cb, expectation", TEST_CLOSING)
     async def test_closing(self, server_cls, server_cb, expectation):
-        server: t.Union[ShivaServer, ShivaServerAsync]
+        server: ShivaServer | ShivaServerAsync
         server = server_cls(on_new_message_callback=server_cb)
         with expectation:
             c_future = server.close()
@@ -523,7 +518,7 @@ class TestShivaServer:
         test_tensors = [
             # create one tensor for each supported dtype
             np.zeros((128, 128, 3)).astype(x)
-            for x in TensorDataTypes.RAW_NUMPY_2_DTYPE.keys()
+            for x in TensorDataTypes.RAW_NUMPY_2_DTYPE
         ]
 
         message = ShivaMessage(
@@ -554,7 +549,7 @@ class TestShivaBridge:
         scores: np.ndarray
         children: list
         var: list
-        hair: Optional[str]
+        hair: str | None
 
     def test_obj2msg_msg2obj(self):
         person = TestShivaBridge.Person(

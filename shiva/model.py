@@ -68,7 +68,7 @@ class PackableHeader(ABC):
 
     @classmethod
     @abstractmethod
-    def magic_number(cls) -> t.Optional[tuple]:
+    def magic_number(cls) -> tuple | None:
         """
         Some headers may have a magic number, which is a tuple of bytes that is
         used to identify the header. The first header should be, like for files format,
@@ -113,7 +113,7 @@ class DataPackaging:
             err = f"The length of the data is not divisible by 4: {len(data)}"
             raise ValueError(err)
 
-        return list(struct.unpack(f"!{len(data)//4}i", data))
+        return list(struct.unpack(f"!{len(data) // 4}i", data))
 
 
 class GlobalHeader(CustomModel, PackableHeader):
@@ -136,7 +136,7 @@ class GlobalHeader(CustomModel, PackableHeader):
         return "!BBBBiBBBB"
 
     @classmethod
-    def magic_number(cls) -> t.Optional[tuple]:
+    def magic_number(cls) -> tuple | None:
         return (6, 66, 11, 1)
 
     @classmethod
@@ -170,12 +170,11 @@ class GlobalHeader(CustomModel, PackableHeader):
 
         # check if the magic number is correct (if any
         mn = cls.magic_number()
-        if mn is not None:
-            # the first len(mn) elements should be the magic number and should be equal
-            # to the magic number of the class
-            if elements[: len(mn)] != cls.magic_number():
-                err = f"Wrong magic numbers: {elements[: len(mn)]} != {cls.magic_number()}"
-                raise ValueError(err)
+        # the first len(mn) elements should be the magic number and should be equal
+        # to the magic number of the class
+        if mn is not None and elements[: len(mn)] != cls.magic_number():
+            err = f"Wrong magic numbers: {elements[: len(mn)]} != {cls.magic_number()}"
+            raise ValueError(err)
 
         return cls(
             metadata_size=elements[4],
@@ -244,7 +243,7 @@ class TensorHeader(CustomModel, PackableHeader):
         return "!BB"
 
     @classmethod
-    def magic_number(cls) -> t.Optional[tuple]:
+    def magic_number(cls) -> tuple | None:
         return None
 
     def pack(self):

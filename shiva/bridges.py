@@ -89,7 +89,7 @@ class ShivaBridge(ABC, CustomModel):
         return ShivaMessage(metadata=m, tensors=ts, namespace=namespace)
 
     @classmethod
-    def from_shiva_message(cls: type[TShivaBridge], msg: ShivaMessage) -> TShivaBridge:
+    def from_shiva_message(cls: type[TShivaBridge], msg: ShivaMessage) -> TShivaBridge:  # noqa: PYI019
         """Convert a Shiva message into the model
 
         Args:
