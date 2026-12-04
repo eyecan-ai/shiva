@@ -1,7 +1,6 @@
 [run]
 omit =
     test/*
-    */cli/*
 branch = True
 
 [report]
@@ -27,6 +26,3 @@ exclude_lines =
 
     # SamplesSequence stubs are not run
     @samples_sequence_stub
-
-omit =
-    */cli/*

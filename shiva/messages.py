@@ -5,6 +5,7 @@ import json
 import socket
 import struct
 import typing as t
+
 import deepdiff
 import numpy as np
 import pydantic as pyd
@@ -77,9 +78,9 @@ class ShivaMessage(CustomModel):
 
         headers = []
 
-        for t in self.tensors:
-            dt = t.dtype.newbyteorder(">").str  # force big endian
-            headers.append(TensorHeader(tensor_rank=t.ndim, tensor_dtype=dt))
+        for tensor in self.tensors:
+            dt = tensor.dtype.newbyteorder(">").str  # force big endian
+            headers.append(TensorHeader(tensor_rank=tensor.ndim, tensor_dtype=dt))
 
         return headers
 
@@ -92,8 +93,8 @@ class ShivaMessage(CustomModel):
         """Returns the list of tensors data as list of bytes"""
         data = []
 
-        for t in self.tensors:
-            be = t.astype(t.dtype.newbyteorder(">"))  # force big endian
+        for tensor in self.tensors:
+            be = tensor.astype(tensor.dtype.newbyteorder(">"))  # force big endian
             data.append(be.tobytes())
 
         return data
@@ -301,14 +302,14 @@ class ShivaMessage(CustomModel):
 
         connection.send(message.global_header().pack())
 
-        for h, s, t in zip(
+        for header, shape, data in zip(
             message.tensors_headers(),
             message.tensors_shapes(),
             message.tensors_data(),
         ):
-            connection.send(h.pack())
-            connection.send(DataPackaging.pack_ints(s))
-            connection.send(t)
+            connection.send(header.pack())
+            connection.send(DataPackaging.pack_ints(shape))
+            connection.send(data)
 
         # write the metadata and drain the buffer
         connection.send(message.metadata_data())
@@ -463,16 +464,16 @@ class ShivaMessage(CustomModel):
         logger.debug(f"Sent -> Global header: {message.global_header()}")
         await writer.drain()
 
-        for h, s, t in zip(
+        for header, shape, data in zip(
             message.tensors_headers(),
             message.tensors_shapes(),
             message.tensors_data(),
         ):
-            writer.write(h.pack())
+            writer.write(header.pack())
             await writer.drain()
-            writer.write(DataPackaging.pack_ints(s))
+            writer.write(DataPackaging.pack_ints(shape))
             await writer.drain()
-            writer.write(t)
+            writer.write(data)
             await writer.drain()
 
         # write the metadata and drain the buffer

@@ -1,14 +1,15 @@
 import asyncio
-from typing import Dict
-import shiva as shv
-from loguru import logger
+
 import numpy as np
+from loguru import logger
+
+import shiva as shv
 
 
 async def endpoint_info(message: shv.ShivaMessage) -> shv.ShivaMessage:
     metadata = {
-        'name': 'Shiva Inference Server',
-        'version': '0.0.1',
+        "name": "Shiva Inference Server",
+        "version": "0.0.1",
     }
     return shv.ShivaMessage(metadata=metadata, tensors=[])
 
@@ -17,12 +18,12 @@ async def endpoint_inference(message: shv.ShivaMessage) -> shv.ShivaMessage:
     N = 16
     M = 8
     data = np.arange(N * M).reshape(N, M).astype(np.float32)
-    return shv.ShivaMessage(metadata={}, tensors=[data], namespace='inference')
+    return shv.ShivaMessage(metadata={}, tensors=[data], namespace="inference")
 
 
 ENDPOINTS_MAP = {
-    'info': endpoint_info,
-    'inference': endpoint_inference,
+    "info": endpoint_info,
+    "inference": endpoint_inference,
 }
 
 
@@ -30,7 +31,7 @@ async def manage_message_async(message: shv.ShivaMessage) -> shv.ShivaMessage:
     namespace = message.namespace
     if namespace in ENDPOINTS_MAP:
         return await ENDPOINTS_MAP[namespace](message)
-    return shv.ShivaMessage(metadata={}, tensors=[], namespace='error')
+    return shv.ShivaMessage(metadata={}, tensors=[], namespace="error")
 
 
 async def main_async():

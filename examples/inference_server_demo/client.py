@@ -1,6 +1,8 @@
 import asyncio
-import shiva as shv
+
 import rich
+
+import shiva as shv
 
 
 async def example_client():
@@ -8,13 +10,13 @@ async def example_client():
     client = await shv.ShivaClientAsync.create_and_connect("localhost")
 
     # Send message and grab response
-    response = await client.send_message(shv.ShivaMessage(namespace='info'))
+    response = await client.send_message(shv.ShivaMessage(namespace="info"))
     rich.print("INFO", response.metadata)
-    response = await client.send_message(shv.ShivaMessage(namespace='inference'))
+    response = await client.send_message(shv.ShivaMessage(namespace="inference"))
     rich.print("INFERENCE", response)
-    response = await client.send_message(shv.ShivaMessage(namespace='BAD'))
+    response = await client.send_message(shv.ShivaMessage(namespace="BAD"))
     rich.print("BAD", response)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     asyncio.run(example_client())

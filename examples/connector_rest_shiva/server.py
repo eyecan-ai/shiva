@@ -1,6 +1,5 @@
 import asyncio
 import os
-import typing as t
 
 import numpy as np
 import pydantic as pyd
@@ -10,7 +9,7 @@ from loguru import logger
 import shiva as shv
 
 HOST = os.getenv("HOST", "localhost")
-PORT = os.getenv("PORT", 9999)
+PORT = os.getenv("PORT", "9999")
 CAMERA = os.getenv("CAMERA", "camera")
 
 
@@ -25,10 +24,10 @@ class BoundingBox2D(pyd.BaseModel):
 class Detection(pyd.BaseModel):
     label: int = -1
     score: float = 0.0
-    bbox_2d: t.Optional[BoundingBox2D] = None
-    polygon_2d: t.Optional[list] = None
-    pose_3d: t.Optional[list] = None
-    size_3d: t.Optional[list] = None
+    bbox_2d: BoundingBox2D | None = None
+    polygon_2d: list | None = None
+    pose_3d: list | None = None
+    size_3d: list | None = None
     metadata: dict = pyd.Field(default_factory=dict)
 
 
@@ -39,18 +38,18 @@ class Inference(pyd.BaseModel):
 
 async def endpoint_info(message: shv.ShivaMessage) -> shv.ShivaMessage:
     # searching for available vision pipelines
-    vision_pipelines = requests.get(
-        f"http://{HOST}:{PORT}/vision_pipelines", timeout=10
+    vision_pipelines = await asyncio.to_thread(
+        requests.get, f"http://{HOST}:{PORT}/vision_pipelines", timeout=10
     )
     # check if the request was successful
     if vision_pipelines.status_code != 200:
         msg = "Cannot get vision pipelines"
-        raise Exception(msg)
+        raise RuntimeError(msg)
     vision_pipelines = vision_pipelines.json()
     # check if there is at least one camera
     if len(vision_pipelines) == 0:
         msg = "No vision pipelines available"
-        raise Exception(msg)
+        raise RuntimeError(msg)
     metadata = {
         "name": "Rest/Shiva Connector",
         "version": "0.0.1",
@@ -60,7 +59,9 @@ async def endpoint_info(message: shv.ShivaMessage) -> shv.ShivaMessage:
 
 
 async def endpoint_inference(message: shv.ShivaMessage) -> shv.ShivaMessage:
-    output = requests.get(f"http://{HOST}:{PORT}/inference/{CAMERA}", timeout=10)
+    output = await asyncio.to_thread(
+        requests.get, f"http://{HOST}:{PORT}/inference/{CAMERA}", timeout=10
+    )
 
     if output.status_code != 200:
         logger.error(f"Error in inference request: {output.status_code}")
@@ -100,14 +101,15 @@ async def endpoint_inference(message: shv.ShivaMessage) -> shv.ShivaMessage:
 async def endpoint_changeformat(message: shv.ShivaMessage) -> shv.ShivaMessage:
     # setting the preferred status
     status_id = message.metadata["id"]
-    response = requests.post(
+    response = await asyncio.to_thread(
+        requests.post,
         f"http://{HOST}:{PORT}/settings/preferred_status/activate/{status_id}",
         timeout=10,
     )
     # check if the request was successful
     if response.status_code != 200:
         msg = "Something went wrong during format change"
-        raise Exception(msg)
+        raise RuntimeError(msg)
     return shv.ShivaMessage(metadata={}, tensors=[])
 
 

@@ -1,0 +1,57 @@
+version: '3'
+
+vars:
+  VENV: .venv
+  PYTHON: "{{.VENV}}/bin/python"
+
+tasks:
+  default:
+    desc: "Show available tasks"
+    cmds:
+      - task --list
+
+  venv:
+    desc: "Create the .venv virtual environment (skipped if it already exists)"
+    status:
+      - test -x {{.PYTHON}}
+    cmds:
+      - python3 -m venv {{.VENV}}
+      - "{{.PYTHON}} -m pip install --upgrade pip"
+
+  install:
+    desc: "Create .venv and install shiva in editable mode with the dev extra"
+    deps: [venv]
+    cmds:
+      - "{{.PYTHON}} -m pip install -e '.[dev]'"
+
+  test:
+    desc: "Run the test suite (pass extra pytest arguments after --)"
+    deps: [install]
+    cmds:
+      - "{{.PYTHON}} -m pytest {{.CLI_ARGS}}"
+
+  wheel:build:
+    desc: "Build the wheel and the source distribution into dist/"
+    deps: [venv]
+    cmds:
+      - "{{.PYTHON}} -m pip install build"
+      - rm -rf dist
+      - "{{.PYTHON}} -m build --sdist --wheel --outdir dist/ ."
+
+  format:
+    desc: "Format the code with ruff"
+    deps: [install]
+    cmds:
+      - "{{.PYTHON}} -m ruff format ."
+
+  lint:
+    desc: "Lint the code with ruff"
+    deps: [install]
+    cmds:
+      - "{{.PYTHON}} -m ruff check ."
+
+  typecheck:
+    desc: "Type check the code with pyrefly"
+    deps: [install]
+    cmds:
+      - "{{.PYTHON}} -m pyrefly check shiva tests --python-interpreter-path {{.PYTHON}}"
