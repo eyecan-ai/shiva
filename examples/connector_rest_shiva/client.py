@@ -24,7 +24,6 @@ async def example_client(args: argparse.Namespace):
     rich.print("BAD", response)
 
     if args.status_id:
-
         msg = shv.ShivaMessage(
             namespace="change-format",
             metadata={"id": f"{args.status_id}"},
@@ -35,7 +34,6 @@ async def example_client(args: argparse.Namespace):
 
 
 if __name__ == "__main__":
-
     # Arguments
     parser = argparse.ArgumentParser()
     parser.add_argument("--status_id", type=str)

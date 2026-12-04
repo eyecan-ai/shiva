@@ -50,7 +50,9 @@ def check_pickable(
 
 
 async def endpoint_inference(message: shv.ShivaMessage) -> shv.ShivaMessage:
-    output = requests.get(f"http://{HOST}:{PORT}/inference/{CAMERA}", timeout=10)
+    output = await asyncio.to_thread(
+        requests.get, f"http://{HOST}:{PORT}/inference/{CAMERA}", timeout=10
+    )
 
     if output.status_code != 200:
         logger.error(f"Error in inference request: {output.status_code}")
@@ -102,7 +104,7 @@ async def endpoint_inference(message: shv.ShivaMessage) -> shv.ShivaMessage:
         pickable_flag = data_array[:, -1] == 1
         data_array = data_array[pickable_flag]
         logger.info(
-            f"detections after non-pickable filter: { len(data_array) } / {valid_detections.sum()}"
+            f"detections after non-pickable filter: {len(data_array)} / {valid_detections.sum()}"
         )
 
     return shv.ShivaMessage(metadata={}, tensors=[data_array], namespace="inference")
