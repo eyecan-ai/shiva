@@ -18,7 +18,7 @@ async def send_bytes_to_server(host, port, data):
         writer.write(data)
         await writer.drain()
         rich.print(f"Successfully sent data to {host}:{port}")
-    except Exception as e:
+    except OSError as e:
         rich.print(f"An error occurred: {e}")
     finally:
         writer.close()

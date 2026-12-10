@@ -11,12 +11,11 @@ from shiva.model import ShivaConstants
 
 
 class ShivaServer:
-
     def __init__(
         self,
         on_new_message_callback: t.Callable[[ShivaMessage], ShivaMessage],
-        on_new_connection: t.Optional[t.Callable[[tuple], None]] = None,
-        on_connection_lost: t.Optional[t.Callable[[tuple], None]] = None,
+        on_new_connection: t.Callable[[tuple], None] | None = None,
+        on_connection_lost: t.Callable[[tuple], None] | None = None,
     ) -> None:
         self._on_new_message_callback = on_new_message_callback
         self._on_new_connection = on_new_connection
@@ -27,7 +26,7 @@ class ShivaServer:
         self._threads: list[threading.Thread] = []
 
         # Socket management
-        self._accepting_socket: t.Optional[socket.socket] = None
+        self._accepting_socket: socket.socket | None = None
         self._lock = threading.RLock()
         self._connections: list[socket.socket] = []
 
@@ -84,7 +83,7 @@ class ShivaServer:
                             self._connections.remove(connection)
 
                         break
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - any callback error becomes an error reply
                     logger.error(
                         f"{e.__class__.__name__}: {e.args[0] if e.args else ''}"
                     )
@@ -140,12 +139,11 @@ class ShivaServer:
 
 
 class ShivaServerAsync:
-
     def __init__(
         self,
         on_new_message_callback: t.Callable[[ShivaMessage], t.Awaitable[ShivaMessage]],
-        on_new_connection: t.Optional[t.Callable[[tuple], None]] = None,
-        on_connection_lost: t.Optional[t.Callable[[tuple], None]] = None,
+        on_new_connection: t.Callable[[tuple], None] | None = None,
+        on_connection_lost: t.Callable[[tuple], None] | None = None,
     ) -> None:
         self._on_new_message_callback = on_new_message_callback
         self._on_new_connection = on_new_connection
@@ -203,7 +201,7 @@ class ShivaServerAsync:
                         if self._on_connection_lost is not None:
                             self._on_connection_lost(writer.get_extra_info("peername"))
                         break
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 - any callback error becomes an error reply
                         logger.error(
                             f"{e.__class__.__name__}: {e.args[0] if e.args else ''}"
                         )

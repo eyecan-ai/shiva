@@ -1,6 +1,8 @@
 import asyncio
-import shiva as shv
+
 from loguru import logger
+
+import shiva as shv
 
 
 async def manage_message_async(message: shv.ShivaMessage) -> shv.ShivaMessage:
@@ -14,14 +16,14 @@ async def manage_message_async(message: shv.ShivaMessage) -> shv.ShivaMessage:
     current_metadata = message.metadata.copy()
 
     # if 'counter' , add +1
-    if 'counter' in current_metadata:
-        current_metadata['counter'] += 1
+    if "counter" in current_metadata:
+        current_metadata["counter"] += 1
 
     # browse tensors and add +1 to the one called 'counter'
     new_tensors = []
     for idx, tensor in enumerate(message.tensors):
-        name = tensors_names[idx] if idx < len(tensors_names) else ''
-        if 'counter' in name:
+        name = tensors_names[idx] if idx < len(tensors_names) else ""
+        if "counter" in name:
             new_tensor = tensor.copy()
             new_tensor += 1
             new_tensors.append(new_tensor)

@@ -1,8 +1,10 @@
 import asyncio
-import shiva as shv
-import numpy as np
 import time
+
+import numpy as np
 import rich
+
+import shiva as shv
 
 
 async def example_client():
@@ -11,7 +13,7 @@ async def example_client():
         metadata={
             # This is a special key used to name the tensors in order, this is useful
             # for business logic only, it does not change the protocol behaviour
-            shv.ShivaConstants.TENSORS_KEY: ['left', 'right', 'counter'],
+            shv.ShivaConstants.TENSORS_KEY: ["left", "right", "counter"],
             "counter": 0,
         },
         tensors=[
@@ -43,5 +45,5 @@ async def example_client():
             rich.print(message.tensors[2], message.tensors[2].dtype)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     asyncio.run(example_client())

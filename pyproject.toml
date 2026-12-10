@@ -38,10 +38,11 @@ Documentation = "https://github.com/eyecan-ai/shiva/blob/main/README.md"
 path = "shiva/__about__.py"
 
 [project.optional-dependencies]
-dev = ["pytest>=7.1.2", "pytest-asyncio>=0.21.1", "pytest-cov"]
-
-[project.scripts]
-shiva = "shiva.cli.main:cli"
+dev = ["pytest>=7.1.2", "pytest-asyncio>=0.21.1", "pytest-cov", "ruff", "pyrefly"]
 
 [tool.hatch.build]
 include = ["shiva/**/*.py"]
+
+[tool.pytest.ini_options]
+required_plugins = "pytest-cov"
+addopts = "--cov-config=.coveragerc --cov-report term-missing --cov-report html --cov=shiva"
